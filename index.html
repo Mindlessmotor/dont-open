@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Valentine's Day</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(135deg, #fbc2eb, #a6c1ee);
+  font-family: 'Inter', sans-serif;
+  position: relative;
+}
+
+/* Container */
+.container {
+  text-align: center;
+  z-index: 2;
+}
+
+/* Heart Button */
+.heart-btn {
+  font-size: 65px;
+  cursor: pointer;
+  transition: transform 0.3s ease;
+}
+
+.heart-btn:hover {
+  transform: scale(1.15);
+}
+
+/* Envelope */
+.envelope {
+  width: 360px;
+  height: 240px;
+  background: #ffffff;
+  position: relative;
+  margin: 25px auto;
+  border-radius: 12px;
+  box-shadow: 0 25px 60px rgba(0,0,0,0.15);
+  overflow: hidden;
+  display: none;
+}
+
+.flap {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: #f8d7da;
+  clip-path: polygon(0 0, 100% 0, 50% 60%);
+  transform-origin: top;
+  transition: transform 0.9s ease;
+  z-index: 2;
+}
+
+.envelope.open .flap {
+  transform: rotateX(180deg);
+}
+
+.letter {
+  position: absolute;
+  bottom: -100%;
+  width: 100%;
+  height: 100%;
+  padding: 28px;
+  background: white;
+  transition: bottom 0.9s ease;
+  overflow-y: auto;
+  z-index: 1;
+}
+
+/* Smooth Scrollbar */
+.letter::-webkit-scrollbar {
+  width: 6px;
+}
+
+.letter::-webkit-scrollbar-thumb {
+  background: #d8b4fe;
+  border-radius: 10px;
+}
+
+.envelope.open .letter {
+  bottom: 0;
+}
+
+/* Typography */
+h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 24px;
+  margin-bottom: 15px;
+  background: linear-gradient(90deg, #ff4e8b, #6a5acd);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+#message {
+  font-size: 15px;
+  line-height: 1.7;
+  color: #444;
+  min-height: 120px;
+}
+
+.signature {
+  margin-top: 18px;
+  font-style: italic;
+  color: #6a5acd;
+}
+
+/* Canvas */
+canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="canvas"></canvas>
+
+<div class="container">
+  <div class="heart-btn" id="heart">❤️</div>
+
+  <div class="envelope" id="envelope">
+    <div class="flap"></div>
+    <div class="letter">
+      <h1>Happy Valentine's Day</h1>
+      <p id="message"></p>
+      <p class="signature">
+        With good vibes,<br>
+        Gurnoor
+      </p>
+    </div>
+  </div>
+</div>
+
+<script>
+
+// Elements
+const heart = document.getElementById("heart");
+const envelope = document.getElementById("envelope");
+const message = document.getElementById("message");
+
+// Message Text (calm + confident)
+const text = "Happy Valentine’s Day. I just wanted to say I really appreciate having you around. You make things lighter in the best way, and I genuinely enjoy knowing you. Hope today treats you well.";
+
+let i = 0;
+let started = false;
+
+function typeEffect() {
+  if (i < text.length) {
+    message.innerHTML += text.charAt(i);
+    i++;
+    setTimeout(typeEffect, 50); // slower, more readable
+  }
+}
+
+// Heart Click
+heart.addEventListener("click", (e) => {
+  if (started) return;
+  started = true;
+
+  envelope.style.display = "block";
+
+  setTimeout(() => {
+    envelope.classList.add("open");
+    typeEffect();
+  }, 150);
+
+  floralBurst(e.clientX, e.clientY);
+});
+
+
+// Canvas Setup
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let particles = [];
+
+// Flower Particle
+class Flower {
+  constructor(x, y, burst = false) {
+    this.x = x ?? Math.random() * canvas.width;
+    this.y = y ?? Math.random() * -canvas.height;
+    this.size = Math.random() * 8 + 6;
+    this.speedY = burst ? Math.random() * 3 + 2 : Math.random() * 1 + 0.5;
+    this.speedX = burst ? (Math.random() - 0.5) * 4 : (Math.random() - 0.5);
+    this.rotation = Math.random() * 360;
+    this.rotationSpeed = Math.random() * 2 - 1;
+    this.color = burst ? "#ff69b4" : "#d63384";
+  }
+
+  update() {
+    this.y += this.speedY;
+    this.x += this.speedX;
+    this.rotation += this.rotationSpeed;
+
+    if (this.y > canvas.height) {
+      this.y = -20;
+      this.x = Math.random() * canvas.width;
+    }
+  }
+
+  draw() {
+    ctx.save();
+    ctx.translate(this.x, this.y);
+    ctx.rotate(this.rotation * Math.PI / 180);
+    ctx.fillStyle = this.color;
+
+    ctx.beginPath();
+    for (let i = 0; i < 5; i++) {
+      ctx.lineTo(
+        Math.cos((18 + i * 72) / 180 * Math.PI) * this.size,
+        -Math.sin((18 + i * 72) / 180 * Math.PI) * this.size
+      );
+      ctx.lineTo(
+        Math.cos((54 + i * 72) / 180 * Math.PI) * (this.size / 2),
+        -Math.sin((54 + i * 72) / 180 * Math.PI) * (this.size / 2)
+      );
+    }
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.restore();
+  }
+}
+
+function init() {
+  for (let i = 0; i < 25; i++) {
+    particles.push(new Flower());
+  }
+}
+
+function animate() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  particles.forEach(p => {
+    p.update();
+    p.draw();
+  });
+  requestAnimationFrame(animate);
+}
+
+function floralBurst(x, y) {
+  for (let i = 0; i < 20; i++) {
+    particles.push(new Flower(x, y, true));
+  }
+}
+
+init();
+animate();
+
+window.addEventListener("resize", () => {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+});
+
+</script>
+
+</body>
+</html>
